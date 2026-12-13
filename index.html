@@ -440,7 +440,7 @@ function pubFit(){const P=$('#panel');$('#cards').innerHTML='';const q=(PUB.q||'
  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:10px">'+D.pub.rows.filter(r=>!q||r.t.toLowerCase().includes(q)||((live[r.h]||{}).notes||'').toLowerCase().includes(q)).map(r=>{const l=live[r.h],cur=PUB.drafts[r.h]!=null?PUB.drafts[r.h]:(l&&l.fit!=null?+l.fit:D.pub.fit[r.h]),mds=PUB.mdrafts[r.h]||{},dirty=PUB.drafts[r.h]!=null||Object.keys(mds).length>0,ml=l?pubLines(l.notes):[],mh=ml.length?`<div style="margin-top:8px;display:grid;gap:4px">${ml.map(x=>{const d=mds[x.k],v=d||x.size;return `<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px"><span style="min-width:0">${fbEsc(x.k)}${d?` <span style="color:#175cd3">was ${x.size}</span>`:''}</span><select data-h="${r.h}" data-k="${fbEsc(x.k)}" onchange="pubSize(this)" aria-label="Size ${fbEsc(x.k)} wears" style="font:inherit;font-size:12.5px;padding:3px 4px;border:1px solid ${d?'#175cd3':'var(--line)'};border-radius:6px">${Object.keys(PUBSHORT).map(s=>`<option ${s===v?'selected':''}>${s}</option>`).join('')}</select></label>`}).join('')}</div>`:'';return `<div style="border:1px solid ${dirty?'#175cd3':'var(--line)'};border-radius:10px;padding:10px;display:grid;grid-template-columns:48px 1fr;gap:10px"><div style="width:48px;height:64px;border-radius:6px;background:#eee center/cover${r.img?` url('${r.img}')`:''}"></div><div><b style="font-size:13.5px">${fbEsc(r.t)}</b><div class="fbs">${r.g==='m'?"Men's":"Women's"}${r.n?' · <span title="The fit text written in the product before fit picks existed. The product page shows only the pick, so this text is no longer shown where a pick exists.">old fit text, not shown on the site: '+fbEsc(r.n)+'</span>':''}${dirty?' · <span style="color:#175cd3">not published</span>':''}</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${[-2,-1,0,1,2].map(v=>`<button onclick="pubPick('${r.h}',${v})" style="border:1px solid ${cur===v?'#111':'var(--line)'};background:${cur===v?'#111':'#fff'};color:${cur===v?'#fff':'#333'};border-radius:7px;padding:4px 7px;font:inherit;font-size:12px;cursor:pointer">${PUBLBL[v]}</button>`).join('')}</div>${mh}</div></div>`}).join('')+'</div>';P.innerHTML=h;}
 async function pubSize(e){const h=e.dataset.h,k=e.dataset.k,v=e.value,l=PUB.prods.find(p=>p.handle===h),x=l&&pubLines(l.notes).find(y=>y.k===k),md=PUB.mdrafts[h]=PUB.mdrafts[h]||{};if(x&&x.size===v)delete md[k];else md[k]=v;if(!Object.keys(md).length)delete PUB.mdrafts[h];pubFit();try{await pubShopSet('model_drafts',PUB.mdrafts);pubBuild();rvPaint();}catch(err){alert('Could not save: '+err.message)}}
 async function pubPick(h,v){const l=PUB.prods.find(p=>p.handle===h);if(l&&l.fit!=null&&+l.fit===v)delete PUB.drafts[h];else if(!l||l.fit==null){if(D.pub.fit[h]===v)delete PUB.drafts[h];else PUB.drafts[h]=v}else PUB.drafts[h]=v;pubFit();try{await pubShopSet('fit_drafts',PUB.drafts);pubBuild();rvPaint();}catch(e){alert('Could not save: '+e.message)}}
-</script><script src="data.enc.js?v=1797170965"></script><script>/* All user-facing copy lives here. Functions are templates, not financial calculations. */
+</script><script src="data.enc.js?v=1797185338"></script><script>/* All user-facing copy lives here. Functions are templates, not financial calculations. */
 const CFX_COPY = {
  brand:'ALYTH / ACTIVE',private:'Private operations',title:'Cash flow',subtitle:'See what earns, what leaves, and what is left.',range:'Time range',group:'Group by',month:'Month',quarter:'Quarter',year:'Year',from:'From',to:'To',start:'Start',end:'End',custom:'Custom range',
  presets:{this:'This month',last:'Last month',last3:'Last 3 months',last12:'Last 12 months',ytd:'Year to date',next3:'Next 3 months',next12:'Next 12 months',custom:'Custom range'},
@@ -906,6 +906,127 @@ function fnDates(F0){const X=F0.cut;if(!X)return '';const r=FNS.rg,buy=FNS.view=
  const B=[['std',buy?'12 months':'All saved'],['180','180 days'],['90','90 days'],['30','30 days'],['site','Since '+fnMd(X.site)]];
  return `<div class="fndt" role="group" aria-label="Which dates"><b>Dates</b><div class="fnseg fnsm">${B.map(([k,l])=>`<button class="${cur===k?'on':''}" aria-pressed="${cur===k}" onclick="fnRange('${k}')">${l}</button>`).join('')}</div>
  <span class="fndi${cur==='c'?' on':''}"><label>From <input type="date" id="fnda" min="${X.b}" max="${F0.last}" value="${a}" onkeydown="if(event.key==='Enter')fnRangeGo()"></label><label>to <input type="date" id="fndb" min="${X.b}" max="${F0.last}" value="${b}" onkeydown="if(event.key==='Enter')fnRangeGo()"></label><button class="go" onclick="fnRangeGo()">Show</button></span></div>${fnPrevNote(F0)}`;}
+// ===== Site analytics > By channel (2026-12-13). Bryan: "breakouts for CR, avg sales and net profit per visitor etc all the high level stuff by channel (meta ad,
+// influencer, email, etc etc) similar to the funnel section so i could just select at the top if its site wide vs channel and first time buyer etc".
+// Data: D.cs (channel_stats.py). Ways in, colors and the Dates row are the Funnel tab's (funnel.js FN, fnDn, fnDs, fnMd, fnMdy, fnRd). csCut adds up the dates and buyer
+// type picked, the same sum as channel_stats.aggregate in Python; tests/test_channel_stats.py checks the two against each other.
+let CSS_={k:'all',who:'all',m:'ppv',rg:null};
+const CSK=['ads','posts','infl','search','gads','email','direct','other'];
+const CSN={ads:'Meta ads',posts:'Organic social',infl:'Influencers',search:'Google search',gads:'Google ads',email:'Email and texts',direct:'Direct',other:'Other',all:'Site-wide'};
+const CSC=k=>k==='all'?'#1E2B22':FN[k][2];
+const CSM=[['ppv','Profit per visitor','$v'],['spv','Sales per visitor','$v'],['cr','Buy rate','%'],['profit','Net profit','$'],['net','Net sales','$'],['orders','Orders','n'],['aov','Average order','$'],['newp','First-time buyers','%o']];
+const CSVIS=['ppv','spv','cr'];   // need visits, so only for all buyers
+
+function csCut(X,a,b,who){const b0=fnDn(X.b),i0=fnDn(a)-b0,i1=fnDn(b)-b0,ks=X.ks,nd=X.sp.length,R={};
+ // an order row: [day, way in, first order 1/0, net sales, sales as placed, profit before marketing, influencer commission]
+ ks.concat('all').forEach(k=>R[k]={orders:0,new:0,net:0,gross:0,pb:0,cm:0});
+ for(const r of X.o){if(r[0]<i0||r[0]>i1||(who==='new'&&!r[2])||(who==='old'&&r[2]))continue;for(const k of [ks[r[1]],'all']){const q=R[k];q.orders++;q.new+=r[2];q.net+=r[3];q.gross+=r[4];q.pb+=r[5];q.cm+=r[6];}}
+ const lo=Math.max(0,i0),hi=Math.min(i1,nd-1),sm=A=>{let s=0;for(let i=lo;i<=hi;i++)s+=A[i];return s;},vis={};Object.keys(X.v).forEach(k=>vis[k]=hi>=lo?sm(X.v[k]):0);const spend=hi>=lo?sm(X.sp):0;
+ const rd=(x,n=2)=>x==null?null:fnRd(x,n),by={};
+ for(const k of Object.keys(R)){const q=R[k],V=who==='all'?(k==='all'?Object.values(vis).reduce((x,y)=>x+y,0):(k in vis?vis[k]:null)):null,ad=who==='all'&&(k==='ads'||k==='all')?spend:0,prof=q.pb-q.cm-ad,n=q.orders;
+  by[k]={visits:V,orders:n,new:q.new,newp:n?rd(q.new/n,4):null,net:rd(q.net),aov:n?rd(q.net/n):null,ad:rd(ad),cm:rd(q.cm),profit:rd(prof),ppo:n?rd(prof/n):null,
+   cr:V?rd(n/V,5):null,spv:V?rd(q.net/V,3):null,ppv:V?rd(prof/V,3):null,ret:q.gross>0?rd((q.gross-q.net)/q.gross,4):null};}
+ return {rng:[a,b],who,by};}
+
+// the dates picked (12 months when none) and the same number of days just before, when those are saved
+let CSCACHE=null;
+function csNow(){const S=D.cs,X=S.cut,r=CSS_.rg||{a:S.y0,b:S.last,p:'std'},key=[r.a,r.b,CSS_.who,D.generated].join('_');
+ if(!CSCACHE||CSCACHE.key!==key){const n=fnDn(r.b)-fnDn(r.a)+1,pa=fnDs(fnDn(r.a)-n),pb=fnDs(fnDn(r.a)-1);CSCACHE={key,r,C:csCut(X,r.a,r.b,CSS_.who),P:pa>=X.b?csCut(X,pa,pb,CSS_.who):null,pr:[pa,pb,n]};}
+ return CSCACHE;}
+const csPrevSay=()=>{const [a,b,n]=CSCACHE.pr;return n===1?`the day before, ${fnMdy(a)}`:`the ${n} days before, ${a.slice(0,4)===b.slice(0,4)?fnMd(a):fnMdy(a)} to ${fnMdy(b)}`;};
+// Change from the days just before, by the Funnel tab's rules: gray, no green or red; a count or dollar figure shows the percent change, a share shows what it was;
+// fewer than 15 orders on either side: a count says "was 9", everything else says nothing. Profit that was a loss (or flips) says what it was instead of a percent.
+function csChip(m,q,p){if(!p||q[m]==null||p[m]==null)return '';const few=Math.min(q.orders,p.orders)<15,tip=v=>`Was ${v} in ${csPrevSay()}`,cur=q[m],prv=p[m];
+ const fmt=csFmt(m,prv);let t;
+ if(m==='cr'||m==='newp'||m==='ret'){if(few)return '';const a=csFmt(m,cur),b=fmt;t=a===b?'same as before':(cur>prv?'↗':'↘')+' from '+b;}
+ else if(few){if(m!=='orders'&&m!=='visits')return '';t='was '+fmt;}
+ else if(prv<=0||cur<0){t='was '+fmt;}
+ else{const pc=Math.round(100*(cur-prv)/prv);t=pc?(pc>0?'↗ ':'↘ ')+Math.abs(pc).toLocaleString()+'%':'no change';}
+ return `<span class="fnd" title="${tip(fmt)}">${t}</span>`;}
+function csFmt(m,x){if(x==null)return '—';const neg=x<0?'−':'';
+ if(m==='cr')return (100*x).toFixed(x<0.1?1:0)+'%';if(m==='newp'||m==='ret')return Math.round(100*x)+'%';
+ if(m==='ppv'||m==='spv')return neg+'$'+Math.abs(x).toFixed(2);if(m==='orders'||m==='visits')return Math.round(x).toLocaleString();
+ return neg+'$'+Math.round(Math.abs(x)).toLocaleString();}
+const csMoney=m=>m==='profit'||m==='ppv'||m==='ppo';
+const csCol=(m,x)=>csMoney(m)&&x!=null?(x<0?'var(--red)':'var(--grn)'):'var(--ink)';
+
+function csSet(o){Object.assign(CSS_,o);if(CSS_.who!=='all'&&CSVIS.includes(CSS_.m))CSS_.m='profit';const y=scrollY;csRender();scrollTo(0,y);}
+function csRange(p){const S=D.cs,X=S.cut;if(p==='std')return csSet({rg:null});const b=S.last,a=p==='site'?X.site:fnDs(fnDn(b)-(+p-1));csSet({rg:{a:a<X.b?X.b:a,b,p}});}
+function csRangeGo(){const S=D.cs,X=S.cut;let a=$('#csda').value,b=$('#csdb').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];if(a<X.b)a=X.b;if(b>S.last)b=S.last;if(a>b)a=b;csSet({rg:{a,b,p:'c'}});}
+
+function csCss(){if(document.getElementById('cscss'))return;const st=document.createElement('style');st.id='cscss';st.textContent=`
+.cs{margin:4px 0 26px}.cs h2{margin:0 0 4px}.cs .lead{font-size:13.5px;color:var(--mut);margin:0 0 12px;max-width:900px}
+.csctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 4px}.csctl>b{font:700 13px var(--uw-ui);color:var(--ink);min-width:62px}
+.cschs{display:flex;flex-wrap:wrap;gap:6px}.cschs button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:600 12.5px var(--uw-ui);color:var(--ink);cursor:pointer;min-height:36px}
+.cschs button i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}.cschs button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.cscards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin:14px 0 6px}
+.cscards .card{padding:12px 14px}.cscards .card .v{font-size:23px;margin:4px 0 2px}.cscards .card .s{font-size:12px}.cscards .fnd{display:block;margin:2px 0 0}
+.csnote{grid-column:1/-1;font-size:12.5px;color:var(--mut);background:#F1EEE6;border-radius:10px;padding:9px 12px}
+.cschart{background:var(--card);border:1px solid var(--line);border-radius:var(--uw-r);padding:14px 16px 10px;margin:12px 0 8px}
+.cschart .hd2{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.cschart .hd2 b{font-size:14px}
+.csrow{display:grid;grid-template-columns:150px 1fr 92px;align-items:center;gap:10px;padding:5px 4px;border-radius:8px;cursor:pointer}
+.csrow:hover{background:#F6F4EF}.csrow.on{background:#F1EEE6}.csrow .nm{display:flex;align-items:center;gap:8px;font:600 13px var(--uw-ui)}.csrow .nm i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.csrow .tr{position:relative;height:18px}.csrow .bar{position:absolute;top:2px;height:14px;background:var(--c);border-radius:4px}.csrow .z{position:absolute;top:-4px;bottom:-4px;width:1px;background:#BDB6A8}
+.csrow .avg{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed #1E2B22;opacity:.55}
+.csrow .val{font:600 13px var(--uw-ui);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.csrow .na{font:500 12px var(--uw-ui);color:var(--mut)}
+.cskey{font-size:12px;color:var(--mut);margin:8px 4px 0}.cskey span{display:inline-block;border-left:1.5px dashed #1E2B22;opacity:.7;height:11px;margin:0 5px -1px 0}
+.cstbl{overflow-x:auto}.cstbl table{width:100%;font-size:12.5px}.cstbl td,.cstbl th{text-align:right;white-space:nowrap}.cstbl td:first-child,.cstbl th:first-child{text-align:left}.cstbl tr.all td{font-weight:700;border-top:2px solid var(--line)}
+.cstbl .fnd{display:block;margin:1px 0 0;font-size:11px}.cs details summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:8px 0}.cs ul.foot li{font-size:12.5px;color:var(--mut);margin:4px 0}
+@media(max-width:700px){.csrow{grid-template-columns:104px 1fr 70px;gap:6px}.csrow .nm{font-size:12px}.csrow .val{font-size:12px}.cscards{grid-template-columns:1fr 1fr}.cscards .card .v{font-size:20px}.csctl>b{min-width:0;width:100%}}`;document.head.appendChild(st);}
+
+function csSection(){const S=D.cs;if(!S||S.error||!S.cut)return S&&S.error?`<div class="cs"><h2>By channel</h2><p class="lead">Not ready yet: ${fbEsc(S.error)}.</p></div>`:'';csCss();
+ const {r,C,P,pr}=csNow(),X=S.cut,who=CSS_.who,k=CSS_.k,q=C.by[k],p=P?P.by[k]:null,cur=CSS_.rg?CSS_.rg.p:'std',allB=who==='all',span=r.a===r.b?`on ${fnMdy(r.a)}`:`from ${fnMdy(r.a)} to ${fnMdy(r.b)}`;
+ const B=[['std','12 months'],['180','180 days'],['90','90 days'],['30','30 days'],['site','Since '+fnMd(X.site)]];
+ let h=`<div class="cs"><h2>${hd('By channel','cs_tab')}</h2><p class="lead">The big online numbers for each way people find us, or the whole site. Every online order is filed under the way its path <b>started</b>, the same as the Funnel tab. Bots and our own team are out. Sales are net (after discounts and returns).</p>`;
+ h+=`<div class="csctl"><b>Channel</b><div class="cschs" role="group" aria-label="Channel">${['all'].concat(CSK).map(x=>`<button class="${k===x?'on':''}" aria-pressed="${k===x}" style="--c:${CSC(x)}" onclick="csSet({k:'${x}'})"><i></i>${CSN[x]}</button>`).join('')}</div></div>`;
+ h+=`<div class="csctl" style="margin-top:8px"><b>Buyers</b><div class="fnseg fnsm" role="group" aria-label="Which buyers">${[['all','All buyers'],['new','First-time buyers'],['old','Bought before']].map(([w,l])=>`<button class="${who===w?'on':''}" aria-pressed="${who===w}" onclick="csSet({who:'${w}'})">${l}</button>`).join('')}</div></div>`;
+ h+=`<div class="fndt" role="group" aria-label="Which dates" style="margin-top:8px"><b>Dates</b><div class="fnseg fnsm">${B.map(([x,l])=>`<button class="${cur===x?'on':''}" aria-pressed="${cur===x}" onclick="csRange('${x}')">${l}</button>`).join('')}</div>
+ <span class="fndi${cur==='c'?' on':''}"><label>From <input type="date" id="csda" min="${X.b}" max="${S.last}" value="${r.a}" onkeydown="if(event.key==='Enter')csRangeGo()"></label><label>to <input type="date" id="csdb" min="${X.b}" max="${S.last}" value="${r.b}" onkeydown="if(event.key==='Enter')csRangeGo()"></label><button class="go" onclick="csRangeGo()">Show</button></span></div>`;
+ h+=`<p class="fncmp">${P?`<b>↗ ↘</b> Small arrows compare with ${csPrevSay()}.`:cur==='std'?'Pick 180 days or a shorter stretch to see how each number changed from the days just before it.':`No arrows: visits only go back to ${fnMdy(X.b)}, so the ${pr[2]} days before these dates are not saved.`}</p>`;
+ // big numbers for the channel picked
+ const card=(l,m,sub,tip)=>`<div class="card"><div class="l">${hd(l,tip)}</div><div class="v" style="color:${csCol(m,q[m])}">${csFmt(m,q[m])}</div><div class="s">${sub||''}</div>${csChip(m,q,p)}</div>`;
+ const vtxt=k==='infl'?'Google cannot tell influencer visits apart: they sit inside the other channels, so there is no buy rate or per-visitor number for influencers.':'';
+ h+=`<div class="cscards">`;
+ if(allB&&k!=='infl')h+=card('Real visits','visits','bots and our team out','cs_visits')+card('Buy rate','cr',`${fmtN(q.orders)} orders`,'cs_cr');
+ else if(allB)h+=card('Orders','orders','','cs_orders');
+ if(!allB)h+=card('Orders','orders',k==='all'?'':`${who==='new'?'first-time':'repeat'} orders from ${CSN[k].toLowerCase()}`,'cs_orders');
+ h+=card('Net sales','net','after discounts and returns','cs_net')+card('Average order','aov','','cs_aov');
+ if(allB&&k!=='infl')h+=card('Sales per visitor','spv','net sales / real visits','cs_spv');
+ h+=card('Net profit','profit',k==='ads'||k==='all'?(allB?`after ${fmt$(q.ad)} of Meta ad spend`:'before Meta ad spend'):k==='infl'?`after ${fmt$(q.cm)} commission`:'after product, card fees, labels','cs_profit');
+ if(allB&&k!=='infl')h+=card('Profit per visitor','ppv','net profit / real visits','cs_ppv');
+ if(allB)h+=card('First-time buyers','newp',`${fmtN(q.new)} of ${fmtN(q.orders)} orders`,'cs_newp');
+ h+=card('Returned','ret','share of sales sent back','cs_ret');
+ if(!allB)h+=`<div class="csnote">Visits cannot be split into first-time and repeat buyers (Google does not know who will buy), so buy rate and the per-visitor numbers only show under <b>All buyers</b>.${k==='ads'||k==='all'?' Meta ad spend is not split either, so profit here is before ad spend.':''}</div>`;
+ else if(vtxt)h+=`<div class="csnote">${vtxt}</div>`;
+ h+=`</div>`;
+ // compare the channels on one number
+ const ms=CSM.filter(([m])=>allB||!CSVIS.includes(m)),M=ms.find(x=>x[0]===CSS_.m)||ms[0],mk=M[0],vals=CSK.map(x=>[x,C.by[x][mk]]),nums=vals.map(x=>x[1]).filter(v=>v!=null),site=C.by.all[mk];
+ const lo=Math.min(0,...nums,site!=null&&mk!=='orders'&&mk!=='net'&&mk!=='profit'?site:0),hi=Math.max(0,...nums,site!=null&&mk!=='orders'&&mk!=='net'&&mk!=='profit'?site:0)||1,pos=v=>100*(v-lo)/(hi-lo||1),z=pos(0);
+ const showAvg=site!=null&&!['orders','net','profit'].includes(mk);
+ h+=`<div class="cschart"><div class="hd2"><b>Compare channels on</b><div class="fnseg fnsm" role="group" aria-label="Number to compare">${ms.map(([m,l])=>`<button class="${mk===m?'on':''}" aria-pressed="${mk===m}" onclick="csSet({m:'${m}'})">${l}</button>`).join('')}</div></div>`;
+ h+=vals.map(([x,v])=>{const c=C.by[x],tip=`${CSN[x]}: ${csFmt(mk,v)} · ${fmtN(c.orders)} orders, ${fmt$(c.net)} net sales${c.visits!=null?', '+fmtN(c.visits)+' real visits':''}`;
+  const bar=v==null?'':`<div class="bar" style="left:${Math.min(z,pos(v)).toFixed(2)}%;width:${Math.max(.4,Math.abs(pos(v)-z)).toFixed(2)}%"></div>`;
+  return `<div class="csrow${k===x?' on':''}" style="--c:${CSC(x)}" title="${tip}" onclick="csSet({k:'${x}'})"><span class="nm"><i></i>${CSN[x]}</span><div class="tr">${lo<0?`<div class="z" style="left:${z.toFixed(2)}%"></div>`:''}${bar}${showAvg?`<div class="avg" style="left:${pos(site).toFixed(2)}%"></div>`:''}</div>${v==null?`<span class="val na">${x==='infl'?'no visit count':'none'}</span>`:`<span class="val" style="color:${csCol(mk,v)}">${csFmt(mk,v)}</span>`}</div>`;}).join('');
+ h+=`<div class="cskey">${showAvg?`<span></span>Site-wide: <b>${csFmt(mk,site)}</b> · `:`Site-wide: <b>${csFmt(mk,site)}</b> · `}${span}${allB?'':` · ${who==='new'?'first-time':'repeat'} buyers only`}. ${innerWidth<=700?'Tap':'Click'} a row to see its numbers above.</div></div>`;
+ // the full table, folded away
+ const cols=[['visits','Real visits'],['orders','Orders'],['cr','Buy rate'],['net','Net sales'],['aov','Avg order'],['spv','Sales / visitor'],['profit','Net profit'],['ppv','Profit / visitor'],['newp','First-time'],['ret','Returned'],['mk','Ad spend or commission']].filter(([m])=>allB||!['visits','cr','spv','ppv'].includes(m));
+ const cell=(x,m)=>{const c=C.by[x],pp=P?P.by[x]:null;if(m==='mk')return c.ad?fmt$(c.ad):c.cm?fmt$(c.cm):'';if(m==='newp')return c.orders?`${csFmt(m,c[m])} <small style="color:var(--mut)">(${fmtN(c.new)})</small>${csChip(m,c,pp)}`:'';
+  return c[m]==null?(['visits','cr','spv','ppv'].includes(m)&&x==='infl'?'<small style="color:var(--mut)">not known</small>':''):`<span style="color:${csMoney(m)?csCol(m,c[m]):'inherit'}">${csFmt(m,c[m])}</span>${csChip(m,c,pp)}`;};
+ h+=`<details class="cstb"><summary>Show table</summary><div class="cstbl"><table><tr><th>Channel</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${CSK.concat('all').map(x=>`<tr class="${x==='all'?'all':''}"><td><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${CSC(x)};margin-right:7px"></i>${CSN[x]}</td>${cols.map(([m])=>`<td>${cell(x,m)}</td>`).join('')}</tr>`).join('')}</table></div>
+ <ul class="foot"><li>Orders and how they are filed come from the Funnel tab, so each channel's orders match its "Follow one path" count for the same dates. Ambassadors, wholesale, add-ons to an earlier order and orders with no sales left after returns are out.</li>
+ <li>Net profit = net sales minus product cost, card fees, the shipping label on $75+ orders and return labels (the same rule as Paid ads and Profit &amp; cash). Meta ads also pay Meta's own ad spend for these days; influencers pay their Collabs commission.</li>
+ <li><b>Google ad spend is not taken out.</b> Google ad orders cannot be fully told from Google search (an earlier Google ad tap is filed under search), so "Google ads" and "Google search" profit are before Google's ad cost.</li>
+ <li>Meta ads here = orders whose first visit was one of our ads. The Paid ads tab and the Profit &amp; cash channel table also count orders Meta itself claims or that an ad likely brought, and they include Shop app and in-app orders, so their Meta order counts run a little higher. The ad spend is the same.</li>
+ <li>Visits are Google's real visits by how each visit arrived; orders are filed by the first visit Shopify saw (it remembers 30 days). Influencer visits hide inside the other channels, so influencers have no buy rate. Site-wide adds up every visit and every order.</li>
+ <li>Visits start ${fnMdy(X.b)}, the first day Google has. Meta ads were not tagged before Dec 2025.</li></ul></details></div>`;
+ return h;}
+function csRender(){const el=document.getElementById('csbox');if(!el)return;if(typeof fbKeepOn==='function')fbKeepOn(el);el.innerHTML=csSection();}
+let csW=innerWidth<=700;addEventListener('resize',()=>{if(typeof MODE!=='undefined'&&MODE==='sa'&&(innerWidth<=700)!==csW){csW=innerWidth<=700;csRender();}});
+if(typeof TIP!=='undefined')Object.assign(TIP,{cs_tab:'Every online order filed under the way its path started (the Funnel tab rule), with real visits from Google (bots and our team out). Pick a channel, a buyer type and dates at the top.',
+ cs_visits:'Real visits from Google Analytics for these dates, bots and our own team taken out by the Funnel tab rules.',cs_cr:'Orders divided by real visits. The app calls this the buy rate.',
+ cs_orders:'Online orders in these dates, filed under the way the path started.',cs_net:'Product sales after discounts and returns, no tax or shipping.',cs_aov:'Net sales divided by orders.',
+ cs_spv:'Net sales divided by real visits: what one visit is worth in sales.',cs_profit:'Net sales minus product cost, card fees, the label on $75+ orders and return labels (order_profit rule). Meta ads also minus Meta ad spend; influencers minus Collabs commission. Google ad spend is not taken out.',
+ cs_ppv:'Net profit divided by real visits: what one visit is worth in profit.',cs_newp:'Share of orders that were the customer\'s first order anywhere (store or online).',cs_ret:'Share of sales (as placed) that was refunded.'});
 // Profit river (2026-12-03): gross sales come in at full width, every cost peels off, what is left is green profit or flips to a red loss.
 // A = pcAgg(...) with discounts, returns and tax_ship_timing. Width is always the share of gross sales.
 const PLI={disc:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.500" cy="7.500" r="1.400"/>',ret:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',goods:'<path d="M8.500 3 3 6l2 5 3-1.200V21h8V9.800l3 1.200 2-5-5.500-3a3.500 3.500 0 0 1-7 0z"/>',ship:'<path d="M3 7.500 12 3l9 4.500v9L12 21l-9-4.500z"/><path d="m3 7.500 9 4.500 9-4.500M12 12v9"/>',fee:'<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',rent:'<path d="M3 11 12 4l9 7M6 9.500V20h12V9.500"/>',staff:'<circle cx="12" cy="8" r="3.500"/><path d="M5 20c0-4 3-6.500 7-6.500s7 2.500 7 6.500"/>',ads:'<path d="M3 10v4h4l7 5V5l-7 5z"/><path d="M18 9a4 4 0 0 1 0 6"/>',oh:'<path d="M4 4h16v16H4zM4 10h16M10 10v10"/>',owner:'<path d="M12 3l2.500 6 6.500.500-5 4.200 1.600 6.300L12 16.500 6.400 20 8 13.700 3 9.500 9.500 9z"/>',int:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.500"/><circle cx="17" cy="17" r="2.500"/>',loan:'<path d="M3 20h18M5 20V10M10 20V10M14 20V10M19 20V10M3 10l9-6 9 6z"/>'};
@@ -2283,7 +2404,7 @@ function renderSite(){const S=D.sa;$('#sub').textContent='';$('#gen').textConten
   {cls:'',l:'Online revenue, 30 days',v:fmt$(k.purchaseRevenue),s:ch(k.purchaseRevenue,p.purchaseRevenue),t:'sa_rev'},
   {cls:'',l:'Likely bot visits',v:Math.round(S.bot30/S.tot30*100)+'%',s:fmtN(S.bot30)+' of '+fmtN(S.tot30)+' visits',t:'sa_bots'}];
  $('#cards').innerHTML='';
- let h=`<h2>${hd('Site analytics','sa_tab')} <small style="font-weight:400;color:var(--mut)">Google Analytics through ${S.through}, pulled ${S.pulled_at}${S.clarity?' · Clarity '+S.clarity.first+' to '+S.clarity.last:''}</small></h2><div id="tcbox"></div><div id="sgbox"></div><div id="crobox"></div><div id="avbox"></div><h2 style="margin-top:22px">More detail <small style="font-weight:400;color:var(--mut)">last 30 days unless it says otherwise</small></h2>`;
+ let h=`<h2>${hd('Site analytics','sa_tab')} <small style="font-weight:400;color:var(--mut)">Google Analytics through ${S.through}, pulled ${S.pulled_at}${S.clarity?' · Clarity '+S.clarity.first+' to '+S.clarity.last:''}</small></h2><div id="csbox"></div><div id="tcbox"></div><div id="sgbox"></div><div id="crobox"></div><div id="avbox"></div><h2 style="margin-top:22px">More detail <small style="font-weight:400;color:var(--mut)">last 30 days unless it says otherwise</small></h2>`;
  if(S.links)h+=`<div class="dsec"><div class="dh">${hd('Full reports','sa_links')}</div>`+S.links.map(g=>`<div style="display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline;padding:5px 0;font-size:13px"><b style="min-width:120px">${fbEsc(g.group)}</b>`+g.items.map(i=>`<a href="${i.url}" target="_blank" rel="noopener">${fbEsc(i.label)} ↗</a>`).join('')+`</div>`).join('')+`</div>`;
  const F=S.flags||[];
  h+=`<div class="dsec"><div class="dh">${hd('Needs a look','sa_flags')} <small style="font-weight:400;color:var(--mut)">${F.length?F.length+' flags':'nothing flagged'}</small></div>`+(F.length?F.map(f=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b><i class="sev ${f.sev==='info'?'ok':f.sev}"></i>${fbEsc(f.title)}</b><div class="dsub" style="margin:3px 0 2px">${fbEsc(f.detail)}</div><div style="font-size:12.5px"><b>Do:</b> ${fbEsc(f.do)}</div></div>`).join(''):'<p class="dsub">All clear on this refresh.</p>')+`</div>`;
@@ -2303,7 +2424,7 @@ function renderSite(){const S=D.sa;$('#sub').textContent='';$('#gen').textConten
  h+=`<div class="dsec"><div class="dh">${hd('Looked at vs added','sa_items')}</div><div class="dsub" style="margin:2px 0 6px">Views include bot views, so add rates read low.</div><div class="wrap" style="max-height:50vh"><table><tr><th class="tl">product</th><th>views</th><th>added</th><th>add rate</th><th>bought</th></tr>`+(S.items||[]).map(i=>`<tr><td class="tl">${fbEsc(i.name)}</td><td>${fmtN(i.views)}</td><td>${fmtN(i.adds)}</td><td style="${i.add_rate!=null&&i.add_rate<0.03&&i.views>=150?'color:var(--red);font-weight:600':''}">${pc(i.add_rate)}</td><td>${fmtN(i.bought)}</td></tr>`).join('')+`</table></div></div></div>`;
  // clarity
  const C=S.clarity;h+=`<div class="dsec"><div class="dh">${hd('Frustration from Clarity recordings','sa_clar')}</div>`+(C&&!(C.recorded_days||[]).length?`<p class="dsub">Clarity pulls so far (${C.first} to ${C.last}) came back empty: its tag only started loading on the site on Nov 7. Pages show here from the next day's pull. <a href="https://clarity.microsoft.com/projects/view/z9jqlb4ad4/impressions" target="_blank" rel="noopener">Watch recordings in Clarity ↗</a></p>`:C?`<div class="dsub">${C.recorded_days.length} day${C.recorded_days.length>1?'s':''} of Clarity so far (${C.first} to ${C.last}); history builds up one day per refresh. <a href="https://clarity.microsoft.com/projects/view/z9jqlb4ad4/impressions" target="_blank" rel="noopener">Watch recordings ↗</a></div><div class="wrap" style="max-height:50vh"><table><tr><th class="tl">page</th><th>sessions</th><th>rage clicks</th><th>dead clicks</th><th>quick backs</th><th>errors</th><th>scroll depth</th></tr>`+C.pages.map(p=>`<tr><td class="tl">${fbEsc(p.path)}</td><td>${fmtN(p.sessions)}</td><td style="${p.rage>=3?'color:var(--red);font-weight:700':''}">${fmtN(p.rage)}</td><td>${fmtN(p.dead)}</td><td>${fmtN(p.quickback)}</td><td style="${p.errors>=3?'color:var(--red);font-weight:700':''}">${fmtN(p.errors)}</td><td>${p.scroll==null?'':p.scroll+'%'}</td></tr>`).join('')+'</table></div>':`<p class="dsub">${S.clarity_connected?'Clarity is connected; its first day shows after the next refresh.':'Clarity is installed on the store but not connected here yet (needs its Data Export token).'}</p>`)+`</div>`;
- $('#panel').innerHTML=h;tcRender();const _av=document.getElementById('avbox');if(_av)_av.innerHTML=avSection();const _cr=document.getElementById('crobox');if(_cr)_cr.innerHTML=croSection();const _sg=document.getElementById('sgbox');if(_sg)_sg.innerHTML=sgSection();}
+ $('#panel').innerHTML=h;if(typeof csRender==='function')csRender();tcRender();const _av=document.getElementById('avbox');if(_av)_av.innerHTML=avSection();const _cr=document.getElementById('crobox');if(_cr)_cr.innerHTML=croSection();const _sg=document.getElementById('sgbox');if(_sg)_sg.innerHTML=sgSection();}
 
 
 // ===== Redraws never disturb what you are doing (2026-11-08, Bryan: cursor jumped to the front in Fit tags, page jumped to the top while typing in Recommended PO).
